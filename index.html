@@ -203,8 +203,7 @@ textarea.ta{width:100%;min-height:130px;padding:14px;background:var(--bg3);borde
  <div class="ic"><img src="icon-192.png" alt="Alpha"></div>
  <div><h1>Alpha</h1><p data-i18n="sbTagline">هوش مصنوعی همه‌کاره</p></div>
  </div>
- <button class="nav-item" data-nav="assistants" onclick="app.nav('assistants')" data-i18n="navAssistants">دستیارها</button>
- <button class="nav-item active" data-nav="home" onclick="app.nav('home')" data-i18n="navHome">خانه</button>
+ <button class="nav-item active" data-nav="assistants" onclick="app.nav('assistants')" data-i18n="navAssistants">دستیارها</button>
  <button class="nav-item" data-nav="chat" onclick="app.nav('chat')" data-i18n="navChat">چت هوش مصنوعی</button>
  <button class="nav-item" data-nav="translate" onclick="app.nav('translate')" data-i18n="navTranslate">ترجمه‌گر</button>
  <button class="nav-item" data-nav="pdf" onclick="app.nav('pdf')" data-i18n="navPdf">ترجمه PDF</button>
@@ -234,8 +233,8 @@ textarea.ta{width:100%;min-height:130px;padding:14px;background:var(--bg3);borde
  </div>
  </div>
  <div style="text-align:center;flex:1">
- <h2 id="topTitle">خانه</h2>
- <p id="topSub">داشبورد Alpha</p>
+ <h2 id="topTitle">دستیارها</h2>
+ <p id="topSub">انتخاب دستیار هوش مصنوعی</p>
  </div>
  <button class="icon-btn" title="بازگشت" onclick="app.goBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l-6-6 6-6M4 12h16"/></svg></button>
  </div>
@@ -243,45 +242,10 @@ textarea.ta{width:100%;min-height:130px;padding:14px;background:var(--bg3);borde
  <div class="view" id="view">
 
  <!-- ASSISTANTS -->
- <section id="view-assistants" class="hidden">
+ <section id="view-assistants">
  <div class="home-hi" data-i18n="specialistsTitle">دستیارها</div>
  <div class="home-sub" data-i18n="assistSub">یک دستیار هوش مصنوعی را برای شروع انتخاب کنید</div>
  <div class="assist-list" id="assistGrid"></div>
- </section>
-
- <!-- HOME -->
- <section id="view-home">
- <div id="backendWarn" class="banner-warn hidden">آدرس بک‌اند (API_BASE_URL) هنوز تنظیم نشده یا در دسترس نیست. برای فعال شدن چت و ترجمه، فایل backend را دیپلوی کرده و مقدار API_BASE_URL را در ابتدای اسکریپت این صفحه با آدرس واقعی جایگزین کنید.
- </div>
- <div style="text-align:center;margin:0 0 12px">
- <div style="width:56px;height:56px;margin:0 auto 8px;border-radius:14px;overflow:hidden"><img src="icon-192.png" alt="Alpha" style="width:100%;height:100%;object-fit:cover"></div>
- <div class="home-hi" data-i18n="homeHeroTitle" style="text-align:center">دستیار هوش مصنوعی</div>
- <div class="home-sub" data-i18n="homeHeroSub" style="text-align:center">همیشه در کنار شما، برای پاسخ به هر سؤال و انجام هر کار</div>
- </div>
-
- <div class="home-grid-2col">
- <div class="home-big-card glass" onclick="app.nav('chat')">
- <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></div>
- <b data-i18n="cardChat">چت هوش مصنوعی</b>
- <span data-i18n="cardChatSub">گفت‌وگو با هوش مصنوعی در هر موضوعی</span>
- </div>
- <div class="home-big-card glass" onclick="app.nav('voice')">
- <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg></div>
- <b data-i18n="cardVoice">دستیار صوتی</b>
- <span data-i18n="voiceCardSub">صحبت کنید، پاسخ بگیرید</span>
- </div>
- <div class="home-big-card glass disabled">
- <div class="soon-badge" data-i18n="comingSoon">به‌زودی</div>
- <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h.01M7 12h.01M11 9h6M11 12h6"/></svg></div>
- <b data-i18n="cardTools">ابزارهای هوش مصنوعی</b>
- <span data-i18n="cardToolsSub">ابزارهای حرفه‌ای هوش مصنوعی</span>
- </div>
- <div class="home-big-card glass" onclick="app.nav('assistants')">
- <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-3V6a4 4 0 00-4-4h-2a4 4 0 00-4 4v1H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM9 6a2 2 0 012-2h2a2 2 0 012 2v1H9V6z"/></svg></div>
- <b data-i18n="navAssistants">دستیارها</b>
- <span data-i18n="specialistsCardSub">دسترسی به متخصص‌ترین دستیارهای هوش مصنوعی</span>
- </div>
- </div>
  </section>
 
  <!-- CHAT -->
@@ -749,7 +713,6 @@ const app = {
  /* ---------------- INIT ---------------- */
  init() {
  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
- if (!API_BASE_URL) document.getElementById("backendWarn").classList.remove("hidden");
 
  state.settings = store.get("pta_settings", state.settings);
  document.getElementById("swVoiceIn").classList.toggle("on", state.settings.voiceIn);
@@ -789,7 +752,7 @@ const app = {
  this.renderSidebarHistory();
  this.renderHome();
  this.updateStats();
- this.nav("home");
+ this.nav("assistants");
  },
  editProfile() {
  const name = prompt("نام جدید:", state.user.name || "");
@@ -803,8 +766,7 @@ const app = {
  populateAssistants() {
  const wrap = document.getElementById("assistGrid");
  wrap.innerHTML = "";
- const HOME_IDS = ["voice", "chat", "translate"]; // این سه‌تا مستقیم روی صفحهٔ خانه هستن
- ASSISTANTS.filter(a => !HOME_IDS.includes(a.id)).forEach(a => {
+ ASSISTANTS.forEach(a => {
  const c = document.createElement("div");
  c.className = "assist-row glass";
  c.onclick = () => this.openAssistant(a.id);
@@ -857,8 +819,8 @@ const app = {
  if (state.navHistory.length > 0) {
  const prev = state.navHistory.pop();
  this.nav(prev, true);
- } else if (state.currentView !== "home") {
- this.nav("home", true);
+ } else if (state.currentView !== "assistants") {
+ this.nav("assistants", true);
  }
  },
  toggleTopMenu(show) {
