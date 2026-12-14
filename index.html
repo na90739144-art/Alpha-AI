@@ -254,6 +254,7 @@ body{background-attachment:scroll;overflow:hidden}
 .bnav button{color:#bfae85}
 .bnav button.active,.bnav .mid{color:#f3d67e}
 .bnav .mid i{margin:0;width:auto;height:auto;background:none;border:0;box-shadow:none;border-radius:0}
+.vpn-note{margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1px solid var(--gold);background:#fff6dc;color:#5c4105;font-size:13px;font-weight:700;line-height:1.9;text-align:center}
 </style>
 </head>
 <body>
@@ -342,6 +343,7 @@ body{background-attachment:scroll;overflow:hidden}
 
  <!-- TRANSLATE -->
  <section id="view-translate" class="hidden">
+ <div class="vpn-note" data-i18n="vpnNote">به‌خاطر تحریم‌ها، برای پرسیدن سؤال از دستیار هوشمند باید فیلترشکن خودتان روشن باشد.</div>
  <div class="lang-row">
  <select id="srcLang"></select>
  <button class="swap-btn" onclick="app.swapLangs()" aria-label="جابجایی زبان‌ها"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg></button>
@@ -360,6 +362,7 @@ body{background-attachment:scroll;overflow:hidden}
 
  <!-- PDF -->
  <section id="view-pdf" class="hidden">
+ <div class="vpn-note" data-i18n="vpnNote">به‌خاطر تحریم‌ها، برای پرسیدن سؤال از دستیار هوشمند باید فیلترشکن خودتان روشن باشد.</div>
  <div class="dropzone" onclick="document.getElementById('pdfInput').click()">
  <b data-i18n="pdfClickSelect">برای انتخاب فایل PDF کلیک کنید</b>
  <div style="font-size:11px;color:var(--muted);margin-top:6px" id="pdfFileName" data-i18n="pdfNoFile">هیچ فایلی انتخاب نشده</div>
@@ -387,6 +390,7 @@ body{background-attachment:scroll;overflow:hidden}
 
  <!-- VOICE -->
  <section id="view-voice" class="hidden">
+ <div class="vpn-note" data-i18n="vpnNote">به‌خاطر تحریم‌ها، برای پرسیدن سؤال از دستیار هوشمند باید فیلترشکن خودتان روشن باشد.</div>
  <div class="voice-wrap">
  <div class="mic-btn" id="micVoiceBtn" onclick="app.toggleMic('voice')"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#101010" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg></div>
  <div style="color:var(--muted);font-size:13px" id="voiceStatus" data-i18n="voiceStatusIdle">برای شروع مکالمهٔ صوتی لمس کنید</div>
@@ -660,6 +664,7 @@ function uk(base) {
 
 const TRANSLATIONS = {
  fa: {
+ vpnNote: "به‌خاطر تحریم‌ها، برای پرسیدن سؤال از دستیار هوشمند باید فیلترشکن خودتان روشن باشد.", vpnNoteCode: "به‌خاطر تحریم‌ها، برای پرسیدن سؤال از دستیار برنامه‌نویسی هوشمند باید فیلترشکن خودتان روشن باشد.",
  vpnNotice: "لطفاً VPN را روشن کنید", brandTitle: "هوش مصنوعی Alpha",
  tabLogin: "ورود", tabRegister: "ثبت‌نام", lblEmail: "ایمیل", lblPass: "رمز عبور",
  btnLoginSubmit: "ورود", lblName: "نام", phName: "نام شما", phMinPass: "حداقل ۶ کاراکتر",
@@ -720,6 +725,7 @@ const TRANSLATIONS = {
  welcomeMsg: "سلام! من Alpha هستم، هوش مصنوعی همه‌کاره. چطور می‌تونم کمکتون کنم؟",
  },
  en: {
+ vpnNote: "Due to sanctions, you need to turn on your own VPN to ask the smart assistant.", vpnNoteCode: "Due to sanctions, you need to turn on your own VPN to ask the coding assistant.",
  vpnNotice: "Please turn on VPN", brandTitle: "AI Alpha",
  tabLogin: "Login", tabRegister: "Register", lblEmail: "Email", lblPass: "Password",
  btnLoginSubmit: "Login", lblName: "Name", phName: "Your name", phMinPass: "At least 6 characters",
@@ -885,6 +891,7 @@ const app = {
  document.getElementById("topTitle").textContent = titles[view][0];
  document.getElementById("topSub").textContent = titles[view][1];
  document.getElementById("sidebar").classList.remove("open");
+ if (view === "chat") this.showWelcome();
  if (view === "history") this.renderHistory();
  if (view === "profile") this.updateStats();
  },
@@ -959,13 +966,21 @@ const app = {
  store.set(uk("pta_chats"), chats);
  document.getElementById("chatArea").innerHTML = "";
  this.nav("chat");
- this.addChatBubble(this.tt("welcomeMsg"), "ai");
- const last = document.getElementById("chatArea").lastElementChild;
- if (last) last.setAttribute("data-welcome", "1");
+ },
+ welcomeText() {
+ const key = state.currentMode === "programmer" ? "vpnNoteCode" : "vpnNote";
+ return this.tt(key) + "\n\n" + this.tt("welcomeMsg");
+ },
+ showWelcome() {
+ const area = document.getElementById("chatArea");
+ if (area.children.length) return;
+ const b = this.addChatBubble(this.welcomeText(), "ai");
+ b.setAttribute("data-welcome", "1");
+ b.style.whiteSpace = "pre-line";
  },
  renderWelcomeIfNeeded() {
  document.querySelectorAll('.msg.ai[data-welcome="1"]').forEach(el => {
- el.firstChild.textContent = this.tt("welcomeMsg");
+ el.firstChild.textContent = this.welcomeText();
  });
  },
  addChatBubble(text, who, msgId) {
