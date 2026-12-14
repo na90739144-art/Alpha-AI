@@ -1,10 +1,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#fbf8f2">
 <meta name="google-site-verification" content="z04wL5mNV3Ya6qUnyl1UWuUUb1hJAWtZh4uStm-Wukc" />
 <meta name="description" content="هوش مصنوعی همه‌کاره Sylnara - چت هوشمند، ترجمه متن و PDF، دستیار صوتی فارسی. رایگان و همیشه در دسترس.">
 <title>هوش مصنوعی همه‌کاره alpha | چت، ترجمه و دستیار صوتی</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -192,11 +193,73 @@ textarea.ta{width:100%;min-height:130px;padding:14px;background:var(--bg3);borde
  .menu-toggle{display:flex}
  .msg{max-width:90%}
 }
+
+/* ---------- ROYAL GOLD THEME ---------- */
+:root{--gold:#c99a2e;--gold-light:#ffe9a8;--bg:#f7f3ea;--bg2:#fff;--bg3:#fffdf9;--glass:#fffdf9;--glass-brd:rgba(190,145,45,.32);--txt:#1d1608;--muted:#7a6f5a;
+--foil:linear-gradient(135deg,#8c6414 0%,#e7c25a 28%,#fff3bd 48%,#d9ab3c 68%,#8c6414 100%);--lift:0 10px 24px -10px rgba(110,80,15,.35),inset 0 1px 0 #fff}
+body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--txt);background-color:var(--bg);background-image:radial-gradient(120% 50% at 100% 0,rgba(232,194,90,.35),transparent 60%),linear-gradient(118deg,transparent 22%,rgba(201,154,46,.28) 22.3%,transparent 23.5%,transparent 61%,rgba(201,154,46,.2) 61.2%,transparent 64%),linear-gradient(64deg,transparent 40%,rgba(120,110,95,.09) 44%,transparent 51%);background-attachment:fixed}
+button,input,select,textarea{font-family:inherit}
+.sidebar,.top-menu{background:linear-gradient(180deg,#fffdf9,#f3e9d0)}
+.sb-logo,.quick-bar input{border-color:#eadbb0}
+.sb-logo .ic{background:#0d0a04}
+.sb-logo h1,.sb-section-title,.settings-group h4,.stat b,.modal h3{color:#8a6412}
+.nav-item,.sb-hist-item,.opt-row,.voice-transcript,.modal p,.msg.ai{color:var(--txt)}
+.nav-item.active,.btn-gold,.send-btn,.quick-send,.chip.active,.seg button.active,.mic-btn,.profile-av,.sb-user .av,.msg.user{background:var(--foil);color:#1d1406;box-shadow:var(--lift);font-weight:700}
+.topbar{background:linear-gradient(180deg,#fffdf9,rgba(255,253,249,.75));border-bottom:1px solid var(--glass-brd)}
+.topbar h2{color:#1d1608;font-size:21px;font-weight:900}
+.topbar p{font-size:12px}
+.topbar .icon-btn{width:44px;height:44px;justify-content:center;border-radius:50%;background:#fffdf9;border:1px solid var(--gold);color:#8a6412;box-shadow:var(--lift)}
+.icon-btn,.swap-btn{background:#fbf2d9;color:#7a560c}
+.glass,.msg.ai,.input-bar,.chip,.chip-pill,.btn-ghost,textarea.ta,.lang-row select,.hist-search,.stat,.sb-user,.sb-hist-item,.quick-actions-row .qa-btn,.seg,.progress-wrap{background:var(--bg3);border:1px solid var(--glass-brd);box-shadow:var(--lift)}
+.modal{background:#fffdf9;color:var(--txt);border:1px solid var(--gold)}
+.dropzone{border-color:var(--gold);background:var(--glass)}
+.switch{background:#d8d0bd}.switch.on{background:var(--gold)}
+.attach-pill{color:#8a6412;border-color:var(--glass-brd)}
+#view-assistants .home-hi,#view-assistants .home-sub{display:none}
+.hero{position:relative;overflow:hidden;text-align:center;padding:26px 18px 20px;border-radius:28px;border:2px solid transparent;background:radial-gradient(90% 80% at 50% 0,#3a2a08,#0b0803 70%) padding-box,var(--foil) border-box;box-shadow:0 20px 40px -18px rgba(90,62,5,.75);margin-bottom:22px}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,232,160,.14) 50%,transparent 60%);pointer-events:none}
+.hero svg{width:52px;height:52px;filter:drop-shadow(0 0 10px rgba(255,205,80,.6))}
+.hero h3{font-size:34px;font-weight:900;letter-spacing:1px;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
+.hero p{color:#f3e6c4;margin:2px 0 16px;font-size:14px}
+.hero button{position:relative;z-index:1;width:100%;padding:13px;border-radius:50px;background:var(--foil);color:#1d1406;font-weight:900;font-size:15px;box-shadow:0 0 20px rgba(235,188,60,.45),inset 0 1px 0 #fff8d5}
+.sec{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;margin:0 2px 14px;color:var(--txt)}
+.sec::before,.sec::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.assist-list{grid-template-columns:1fr 1fr;gap:12px}
+.assist-row{flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:10px;padding:18px 10px 15px;border-radius:22px;border:1px solid transparent;background:linear-gradient(165deg,#fff 40%,#f8efd8) padding-box,linear-gradient(150deg,#e8c66a,#f6ecd0 45%,#b8892a) border-box;box-shadow:var(--lift)}
+.assist-row:active{transform:scale(.97)}
+.assist-row .ic{width:58px;height:58px;flex:none;border-radius:50%;justify-content:center;align-items:center;background:radial-gradient(circle at 50% 25%,#3d2d0b,#0c0903 75%);box-shadow:0 0 0 2px #d9ae45,0 0 0 5px rgba(217,174,69,.18),0 8px 14px -6px rgba(60,40,0,.6)}
+.assist-row .ic svg{width:28px;height:28px}
+.assist-row b{font-weight:800;font-size:13.5px}
+.assist-row span{font-size:11px;line-height:1.7}
+.maker{margin:22px 0 8px;padding:14px;text-align:center;border-radius:50px;background:#0b0803;color:#ffdc7a;border:2px solid var(--gold);box-shadow:0 0 20px rgba(233,181,52,.45);font-weight:700}
+.bnav{flex:none;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:#fffdf9;border-top:1px solid var(--glass-brd);border-radius:24px 24px 0 0;box-shadow:0 -8px 22px -12px rgba(110,80,15,.35)}
+.bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#3b3120;min-width:58px}
+.bnav svg{width:22px;height:22px}
+.bnav .mid i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin-top:-28px;border-radius:50%;background:#0c0903;border:2px solid var(--gold);box-shadow:0 0 16px rgba(233,181,52,.55)}
+
+/* ---------- LUXE REFINEMENT ---------- */
+body{background-attachment:scroll;overflow:hidden}
+#appShell{height:100vh;height:100dvh;overflow:hidden}
+.main{min-height:0}
+.view{min-height:0;position:relative;z-index:0;overscroll-behavior:contain;padding-bottom:28px}
+.topbar{flex:none;position:relative;z-index:5;background:#fffcf5;border-bottom:1px solid #dcc27e;box-shadow:0 6px 18px -14px rgba(80,55,5,.6)}
+.hero::after{display:none}
+.assist-list{grid-auto-rows:1fr}
+.assist-row{overflow:hidden;transition:transform .15s}
+.assist-row .ic{box-shadow:0 0 0 1px #e2bd5c,0 0 0 4px #fffaf0,0 0 0 5px rgba(201,154,46,.45),0 10px 16px -8px rgba(60,40,0,.6);margin-top:4px}
+.assist-row .ic svg{stroke:#f3d67e;stroke-width:1.5}
+.maker{margin:28px 0 0;padding:0;display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:0;box-shadow:none;color:#8a6412;font-size:12px;font-weight:500}
+.maker::before,.maker::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c99a2e,transparent)}
+.bnav{position:relative;z-index:5;align-items:center;background:#0f0c06;border-top:1px solid #c99a2e;border-radius:0;box-shadow:none;padding-top:10px}
+.bnav button{color:#bfae85}
+.bnav button.active,.bnav .mid{color:#f3d67e}
+.bnav .mid i{margin:0;width:auto;height:auto;background:none;border:0;box-shadow:none;border-radius:0}
 </style>
 </head>
 <body>
 
 <!-- ================= APP SHELL ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="au" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#fff1b0"/><stop offset=".55" stop-color="#e3b640"/><stop offset="1" stop-color="#b9831a"/></linearGradient></defs></svg>
 <div id="appShell">
  <aside class="sidebar" id="sidebar">
  <div class="sb-logo">
@@ -245,7 +308,14 @@ textarea.ta{width:100%;min-height:130px;padding:14px;background:var(--bg3);borde
  <section id="view-assistants">
  <div class="home-hi" data-i18n="specialistsTitle">دستیارها</div>
  <div class="home-sub" data-i18n="assistSub">یک دستیار هوش مصنوعی را برای شروع انتخاب کنید</div>
+ <div class="hero">
+ <svg viewBox="0 0 24 24" fill="url(#au)"><path d="M3 18L2 6l6 5 4-8 4 8 6-5-1 12zM3 20h18v2H3z"/></svg>
+ <h3>Alpha</h3><p>هوش مصنوعی همه‌کاره</p>
+ <button onclick="app.openAssistant('chat')">شروع گفت‌وگو با هوش مصنوعی ←</button>
+ </div>
+ <div class="sec">دستیارهای هوشمند</div>
  <div class="assist-list" id="assistGrid"></div>
+ <div class="maker">♛ سازنده: نیما حجتی</div>
  </section>
 
  <!-- CHAT -->
@@ -376,6 +446,7 @@ textarea.ta{width:100%;min-height:130px;padding:14px;background:var(--bg3);borde
  </section>
 
  </div>
+ <nav class="bnav"><button onclick="app.nav('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="url(#au)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4.500 4.500 0 100 9 4.500 4.500 0 000-9zM4 21a8 8 0 0116 0"/></svg><span>پروفایل</span></button><button onclick="app.nav('chat')"><svg viewBox="0 0 24 24" fill="none" stroke="url(#au)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-12 7l-5 2 2-5a8 8 0 1115-4zM8 12h.01M12 12h.01M16 12h.01"/></svg><span>گفت‌وگو</span></button><button class="mid" onclick="app.nav('assistants')"><i><svg viewBox="0 0 24 24" fill="none" stroke="url(#au)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></i><span>خانه</span></button><button onclick="app.nav('history')"><svg viewBox="0 0 24 24" fill="none" stroke="url(#au)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-7L3 8M3 3v5h5M12 7v5l4 2"/></svg><span>سابقه</span></button><button onclick="app.nav('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="url(#au)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2M16 4v4M10 10v4M16 16v4"/></svg><span>تنظیمات</span></button></nav>
  </main>
 </div>
 
@@ -388,6 +459,7 @@ textarea.ta{width:100%;min-height:130px;padding:14px;background:var(--bg3);borde
 </div>
 
 <script>
+const GOLD_ICONS = {"home": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10\"/></svg>", "voice": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3\"/></svg>", "chat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a8 8 0 01-12 7l-5 2 2-5a8 8 0 1115-4zM8 12h.01M12 12h.01M16 12h.01\"/></svg>", "translate": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h9M8.5 3v2M11 5c-1 5-4 8-7 9M6 9c1 2 3 4 6 5M12 21l4.5-10L21 21M14 17h5\"/></svg>", "doctor": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3v6a5 5 0 0010 0V3M11 14v2a5 5 0 0010 0v-2M21 12a2 2 0 10-.01 0\"/></svg>", "lawyer": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v18M7 21h10M5 6h14M5 6l-3 7a3 3 0 006 0zM19 6l-3 7a3 3 0 006 0z\"/></svg>", "teacher": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6\"/></svg>", "architect": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6\"/></svg>", "electrical": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 2L4 14h7l-1 8 10-13h-7z\"/></svg>", "compeng": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7h10v10H7zM10 2v5M14 2v5M10 17v5M14 17v5M2 10h5M2 14h5M17 10h5M17 14h5\"/></svg>", "programmer": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16\"/></svg>", "agri": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21V10M12 13C6 13 4 9 4 5c5 0 8 3 8 8M12 10c0-5 3-7 8-7 0 5-3 7-8 7\"/></svg>", "social": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 8a3 3 0 10-.01 0M6 15a3 3 0 10-.01 0M18 22a3 3 0 10-.01 0M8.6 10.6l6.8-4M8.6 13.400l6.8 4\"/></svg>", "crypto": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2a10 10 0 100 20 10 10 0 000-20zM9 7h5a2.500 2.500 0 010 5H9zM9 12h6a2.500 2.500 0 010 5H9zM11 5v2M11 17v2\"/></svg>", "psychologist": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20s-9-5-9-12a5 5 0 019-3 5 5 0 019 3c0 7-9 12-9 12z\"/></svg>", "financial": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 21h18M6 17v-5M11 17V8M16 17v-7M4 8l6-5 4 3 6-4\"/></svg>", "cybersecurity": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8.500 12l2.500 2.500 4.500-5\"/></svg>", "hr": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4a4 4 0 100 8 4 4 0 000-8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 8M18 15a6 6 0 014 6\"/></svg>", "business": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8h18v12H3zM8 8V4h8v4M3 13h18\"/></svg>", "marketing": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10v4h4l11 6V4L7 10zM8 15l2 6M21 9v6\"/></svg>", "proftranslator": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c4 4 4 16 0 20-4-4-4-16 0-20\"/></svg>", "nutrition": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 8c-4-3-9 0-8 6s5 9 8 6c3 3 7 0 8-6s-4-9-8-6zM12 8c0-3 1-5 4-6\"/></svg>", "realestate": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2\"/></svg>", "history": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 103-7L3 8M3 3v5h5M12 7v5l4 2\"/></svg>", "settings": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2M16 4v4M10 10v4M16 16v4\"/></svg>", "profile": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"url(#au)\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a4.500 4.500 0 100 9 4.500 4.500 0 000-9zM4 21a8 8 0 0116 0\"/></svg>"};
 /* =====================================================================
  هوش مصنوعی Alpha
  نکته مهم امنیتی: هیچ کلید API‌ای در این فایل وجود ندارد و نباید اضافه شود.
@@ -771,7 +843,7 @@ const app = {
  c.className = "assist-row glass";
  c.onclick = () => this.openAssistant(a.id);
  const tr = state.uiLang === "en" && ASSISTANTS_EN[a.id] ? ASSISTANTS_EN[a.id] : a;
- c.innerHTML = `<div class="ic">${a.icon}</div><div class="txt"><b>${tr.title}</b><span>${tr.desc}</span></div>`;
+ c.innerHTML = `<div class="ic">${GOLD_ICONS[a.id] || a.icon}</div><div class="txt"><b>${tr.title}</b><span>${tr.desc}</span></div>`;
  wrap.appendChild(c);
  });
  },
