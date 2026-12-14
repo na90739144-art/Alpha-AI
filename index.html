@@ -863,6 +863,7 @@ const app = {
  if (state.currentView === "voice" && view !== "voice") {
  // در صورت خروج از صفحهٔ دستیار صوتی، مکالمهٔ صوتی خودکار متوقف شود
  state.voiceActive = false;
+ window.speechSynthesis?.cancel();
  if (state.recognition) state.recognition.stop();
  }
  if (!isBack && state.currentView && state.currentView !== view) {
@@ -989,14 +990,16 @@ const app = {
  const input = document.getElementById("chatInput");
  const text = input.value.trim();
  if (!text) return;
- if (!state.currentChatId) this.newChat();
+ if (!state.currentChatId || !store.get(uk("pta_chats"), {})[state.currentChatId]) this.newChat();
+ const chatId = state.currentChatId; // گفت‌وگویی که پیام در آن فرستاده شد
  input.value = "";
  this.addChatBubble(text, "user");
 
  const chats = store.get(uk("pta_chats"), {});
- const chat = chats[state.currentChatId];
+ const chat = chats[chatId];
  chat.messages.push({ role: "user", content: text });
  if (chat.messages.length === 1) chat.title = text.slice(0, 40);
+ store.set(uk("pta_chats"), chats);
 
  const typing = document.createElement("div");
  typing.className = "typing";
@@ -1008,17 +1011,22 @@ const app = {
  const sys = `${modeObj.sys}\n\nIMPORTANT: Respond ONLY in ${langName}. Write your entire reply in a single language — do not mix in English or any other language, not even individual words or phrases, unless the user's message itself is written in a different language (in that case, reply fully in that same single language instead). Never switch languages mid-reply.`;
  const payload = [{ role: "system", content: sys }, ...chat.messages.slice(-12)];
 
+ let reply, failed = false;
  try {
- const answer = await this.callAI(payload);
- typing.remove();
- this.addChatBubble(answer, "ai");
- chat.messages.push({ role: "assistant", content: answer });
+ reply = await this.callAI(payload);
  } catch (e) {
- typing.remove();
- this.addChatBubble("خطا: " + e.message, "ai");
+ reply = "خطا: " + e.message;
+ failed = true;
  }
- chats[state.currentChatId] = chat;
- store.set(uk("pta_chats"), chats);
+ typing.remove();
+ // تاریخچه دوباره خوانده می‌شود تا تغییرات زمان انتظار از بین نرود
+ const latest = store.get(uk("pta_chats"), {});
+ if (!latest[chatId]) return; // گفت‌وگو در این فاصله پاک شده
+ if (!failed) {
+ latest[chatId].messages.push({ role: "assistant", content: reply });
+ store.set(uk("pta_chats"), latest);
+ }
+ if (state.currentChatId === chatId) this.addChatBubble(reply, "ai");
  this.renderSidebarHistory();
  },
  async handleChatFile(ev) {
@@ -1165,6 +1173,20 @@ const app = {
  },
 
  /* ---------------- VOICE ---------------- */
+ speak(text) {
+ return new Promise(resolve => {
+ const synth = window.speechSynthesis;
+ if (!synth) return resolve();
+ synth.cancel();
+ const u = new SpeechSynthesisUtterance(text);
+ u.lang = state.aiRespLang === "fa" ? "fa-IR" : "en-US";
+ const v = synth.getVoices().find(x => x.lang.toLowerCase().startsWith(u.lang.slice(0, 2)));
+ if (v) u.voice = v;
+ const timer = setTimeout(resolve, 5000 + text.length * 150);
+ u.onend = u.onerror = () => { clearTimeout(timer); resolve(); };
+ synth.speak(u);
+ });
+ },
  toggleMic(target) {
  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
  if (!SR) { this.showModal("پشتیبانی نشد", "مرورگر شما از ورودی صوتی پشتیبانی نمی‌کند."); return; }
@@ -1172,6 +1194,7 @@ const app = {
  // اگر در حال گوش‌دادن هستیم، با لمس دوباره مکالمه صوتی متوقف شود
  if (target === "voice" && state.voiceActive) {
  state.voiceActive = false;
+ window.speechSynthesis?.cancel();
  if (state.recognition) state.recognition.stop();
  document.getElementById("micVoiceBtn").classList.remove("listening");
  document.getElementById("voiceStatus").textContent = "برای صحبت کردن لمس کنید";
@@ -1215,9 +1238,13 @@ const app = {
  { role: "user", content: said },
  ]);
  aEl.textContent = answer;
- document.getElementById("voiceStatus").textContent = state.voiceActive ? "در حال گوش دادن..." : "برای صحبت کردن لمس کنید";
- // اگر مکالمهٔ صوتی هنوز فعاله، خودکار دوباره گوش بده
- if (state.voiceActive) this.startListening("voice");
+ if (state.voiceActive) {
+ document.getElementById("voiceStatus").textContent = "در حال پاسخ دادن... (برای توقف لمس کنید)";
+ await this.speak(answer);
+ }
+ // اگر مکالمهٔ صوتی هنوز فعال است، بعد از تمام شدن صحبت دوباره گوش بده
+ if (state.voiceActive) { if (!state.recognition) this.startListening("voice"); }
+ else document.getElementById("voiceStatus").textContent = "برای صحبت کردن لمس کنید";
  } catch (e2) {
  aEl.textContent = "خطا: " + e2.message;
  document.getElementById("voiceStatus").textContent = "برای صحبت کردن لمس کنید";
@@ -1225,9 +1252,10 @@ const app = {
  }
  }
  };
+ const rec = state.recognition;
  state.recognition.onend = () => {
  micBtn.classList.remove("listening", "rec");
- state.recognition = null;
+  if (state.recognition === rec) state.recognition = null;
  };
  state.recognition.onerror = () => {
  state.recognition = null;
@@ -1290,7 +1318,9 @@ const app = {
  },
  deleteHistory(type, id) {
  if (!confirm("حذف شود؟")) return;
- if (type === "chat") { const c = store.get(uk("pta_chats"), {}); delete c[id]; store.set(uk("pta_chats"), c); }
+ if (type === "chat") { const c = store.get(uk("pta_chats"), {}); delete c[id]; store.set(uk("pta_chats"), c);
+ if (state.currentChatId === id) { state.currentChatId = null; document.getElementById("chatArea").innerHTML = ""; }
+ }
  if (type === "trans") { store.set(uk("pta_translations"), store.get(uk("pta_translations"), []).filter(t =>t.id !== id)); }
  if (type === "pdf") { store.set(uk("pta_pdfs"), store.get(uk("pta_pdfs"), []).filter(p =>p.id !== id)); }
  this.renderHistory();
