@@ -1,87 +1,167 @@
-name: Build Android APK (TWA)
-
-# این workflow باید در مسیر .github/workflows/build-apk.yml قرار بگیرد.
-# پیش‌نیاز: فرانت‌اند شما باید روی یک دامنه واقعی و HTTPS (مثل Netlify) منتشر شده باشد
-# و android/twa-manifest.json با آدرس آن دامنه به‌روزرسانی شده باشد.
-#
-# کلید امضای اپلیکیشن هرگز داخل ریپو قرار نمی‌گیرد؛ به‌صورت GitHub Secret تعریف می‌شود:
-#   Settings → Secrets and variables → Actions → New repository secret
-#   ANDROID_KEYSTORE_BASE64   -> خروجی base64 فایل keystore شما
-#   ANDROID_KEYSTORE_PASSWORD -> رمز keystore
-#   ANDROID_KEY_ALIAS         -> نام alias کلید
-#   ANDROID_KEY_PASSWORD      -> رمز alias
+name: Build APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "frontend/manifest.json"
+
+permissions:
+  contents: write
+
+env:
+  APP_ID: ir.alphaai.app
+  SITE_HOST: na90739144-art.github.io
+  SITE_URL: https://na90739144-art.github.io/Alpha-AI/
+  KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
 
 jobs:
-  build-apk:
+  apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          node-version: "20"
+          gradle-version: "8.9"
 
-      - name: Install Bubblewrap CLI
-        run: npm install -g @bubblewrap/cli
-
-      - name: Restore signing keystore from secret
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      - name: Check password
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/android.keystore
+          if [ ${#KS_PASS} -lt 16 ]; then
+            echo "::error::Secret KEYSTORE_PASSWORD را بسازید (حداقل ۱۶ کاراکتر)"
+            exit 1
+          fi
 
-      - name: Initialize TWA project from manifest
-        working-directory: android
+      - name: Create signing key (only the first time)
         run: |
-          bubblewrap init --manifest=./twa-manifest.json --skipPwaValidation || true
-          bubblewrap update || true
+          mkdir -p android
+          if [ ! -f android/release.keystore ]; then
+            keytool -genkeypair -keystore android/release.keystore -storetype PKCS12 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" -alias alpha \
+              -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Nima Hojjati, C=IR"
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add -f android/release.keystore
+            git commit -m "Add signing key"
+            git push
+          fi
 
-      - name: Build signed APK
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-        working-directory: android
-        env:
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      - name: Generate Android project
         run: |
-          bubblewrap build \
-            --skipPwaValidation \
-            --signingKeyPath=./android.keystore \
-            --signingKeyAlias="$ANDROID_KEY_ALIAS" \
-            --signingKeyPassword="$ANDROID_KEY_PASSWORD" \
-            --signingKeystorePassword="$ANDROID_KEYSTORE_PASSWORD"
+          mkdir -p twa/app/src/main/res/drawable-nodpi twa/app/src/main/res/values
+          cp icon-512.png twa/app/src/main/res/drawable-nodpi/ic_app.png
 
-      - name: Build unsigned APK (no keystore secret set)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
-        working-directory: android
-        run: bubblewrap build --skipPwaValidation
+          cat > twa/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "AlphaAI"
+          include ":app"
+          EOF
 
-      - name: Upload APK / AAB artifact
-        uses: actions/upload-artifact@v4
+          echo "android.useAndroidX=true" > twa/gradle.properties
+
+          cat > twa/build.gradle <<'EOF'
+          plugins {
+              id "com.android.application" version "8.7.3" apply false
+          }
+          EOF
+
+          cat > twa/app/build.gradle <<EOF
+          plugins { id "com.android.application" }
+          android {
+              namespace "$APP_ID"
+              compileSdk 35
+              defaultConfig {
+                  applicationId "$APP_ID"
+                  minSdk 21
+                  targetSdk 35
+                  versionCode ${GITHUB_RUN_NUMBER}
+                  versionName "1.0.${GITHUB_RUN_NUMBER}"
+              }
+              signingConfigs {
+                  release {
+                      storeFile file("../../android/release.keystore")
+                      storePassword System.getenv("KS_PASS")
+                      keyAlias "alpha"
+                      keyPassword System.getenv("KS_PASS")
+                  }
+              }
+              buildTypes {
+                  release { signingConfig signingConfigs.release }
+              }
+          }
+          dependencies {
+              implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+          }
+          EOF
+
+          cat > twa/app/src/main/res/values/strings.xml <<'EOF'
+          <resources>
+              <string name="app_name">هوش مصنوعی Alpha</string>
+              <color name="bar">#FFFCF5</color>
+              <color name="nav">#0F0C06</color>
+          </resources>
+          EOF
+
+          cat > twa/app/src/main/AndroidManifest.xml <<EOF
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application
+                  android:label="@string/app_name"
+                  android:icon="@drawable/ic_app">
+                  <activity
+                      android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar"
+                      android:exported="true">
+                      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL"
+                          android:value="$SITE_URL"/>
+                      <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
+                          android:resource="@color/bar"/>
+                      <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
+                          android:resource="@color/nav"/>
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                      <intent-filter android:autoVerify="true">
+                          <action android:name="android.intent.action.VIEW"/>
+                          <category android:name="android.intent.category.DEFAULT"/>
+                          <category android:name="android.intent.category.BROWSABLE"/>
+                          <data android:scheme="https" android:host="$SITE_HOST" android:pathPrefix="/Alpha-AI"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+      - name: Build
+        run: gradle -p twa assembleRelease --no-daemon
+
+      - name: Collect files
+        run: |
+          mkdir out
+          cp twa/app/build/outputs/apk/release/app-release.apk out/Alpha-AI.apk
+          SHA=$(keytool -list -v -keystore android/release.keystore -storepass "$KS_PASS" -alias alpha | grep "SHA256:" | head -n 1 | awk '{print $2}')
+          cat > out/assetlinks.json <<EOF
+          [{
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {
+              "namespace": "android_app",
+              "package_name": "$APP_ID",
+              "sha256_cert_fingerprints": ["$SHA"]
+            }
+          }]
+          EOF
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: protranslate-ai-android
-          path: |
-            android/app-release-signed.apk
-            android/app-release-unsigned.apk
-            android/app-release-bundle.aab
-          if-no-files-found: warn
-
-# نکته صادقانه: pipeline بابلورپ (Bubblewrap) گاهی به تنظیمات محیطی حساس است
-# و ممکن است در اولین اجرا نیاز به رفع خطای جزئی داشته باشد. اگر این workflow
-# خطا داد، ساده‌ترین جایگزین، استفاده دستی از سرویس رایگان PWABuilder است:
-# https://www.pwabuilder.com  -> آدرس سایت خود را وارد کرده و "Package for Android" را بزنید.
+          name: Alpha-AI-apk
+          path: out/
