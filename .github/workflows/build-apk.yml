@@ -8,8 +8,6 @@ permissions:
 
 env:
   APP_ID: ir.alphaai.app
-  SITE_HOST: na90739144-art.github.io
-  SITE_URL: https://na90739144-art.github.io/Alpha-AI/
   KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
 
 jobs:
@@ -54,7 +52,8 @@ jobs:
 
       - name: Generate Android project
         run: |
-          mkdir -p twa/app/src/main/res/drawable-nodpi twa/app/src/main/res/values
+          rm -rf twa
+          mkdir -p twa/app/src/main/res/drawable-nodpi twa/app/src/main/res/values twa/app/src/main/java/ir/alphaai/app
           cp icon-512.png twa/app/src/main/res/drawable-nodpi/ic_app.png
 
           cat > twa/settings.gradle <<'EOF'
@@ -84,7 +83,7 @@ jobs:
               defaultConfig {
                   applicationId "$APP_ID"
                   minSdk 21
-                  targetSdk 35
+                  targetSdk 34
                   versionCode ${GITHUB_RUN_NUMBER}
                   versionName "1.0.${GITHUB_RUN_NUMBER}"
               }
@@ -100,48 +99,131 @@ jobs:
                   release { signingConfig signingConfigs.release }
               }
           }
-          dependencies {
-              implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
-          }
           EOF
 
           cat > twa/app/src/main/res/values/strings.xml <<'EOF'
           <resources>
               <string name="app_name">هوش مصنوعی Alpha</string>
-              <color name="bar">#FFFCF5</color>
-              <color name="nav">#0F0C06</color>
           </resources>
           EOF
 
-          cat > twa/app/src/main/AndroidManifest.xml <<EOF
+          cat > twa/app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
               <application
                   android:label="@string/app_name"
-                  android:icon="@drawable/ic_app">
+                  android:icon="@drawable/ic_app"
+                  android:usesCleartextTraffic="false">
                   <activity
-                      android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
-                      android:theme="@android:style/Theme.Translucent.NoTitleBar"
+                      android:name=".MainActivity"
+                      android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"
+                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+                      android:windowSoftInputMode="adjustResize"
                       android:exported="true">
-                      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                          android:value="$SITE_URL"/>
-                      <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
-                          android:resource="@color/bar"/>
-                      <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
-                          android:resource="@color/nav"/>
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
-                      <intent-filter android:autoVerify="true">
-                          <action android:name="android.intent.action.VIEW"/>
-                          <category android:name="android.intent.category.DEFAULT"/>
-                          <category android:name="android.intent.category.BROWSABLE"/>
-                          <data android:scheme="https" android:host="$SITE_HOST" android:pathPrefix="/Alpha-AI"/>
-                      </intent-filter>
                   </activity>
               </application>
           </manifest>
+          EOF
+
+          cat > twa/app/src/main/java/ir/alphaai/app/MainActivity.java <<'EOF'
+          package ir.alphaai.app;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class MainActivity extends Activity {
+              private static final String SITE_URL = "https://na90739144-art.github.io/Alpha-AI/";
+              private static final String SITE_HOST = "na90739144-art.github.io";
+              private static final int FILE_REQUEST = 1;
+
+              private WebView webView;
+              private ValueCallback<Uri[]> filePathCallback;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.parseColor("#FFFCF5"));
+                  getWindow().setNavigationBarColor(Color.parseColor("#0F0C06"));
+                  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+
+                  webView = new WebView(this);
+                  webView.setBackgroundColor(Color.parseColor("#FBF8F2"));
+                  setContentView(webView);
+
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                          Uri u = request.getUrl();
+                          if (SITE_HOST.equals(u.getHost())) return false;
+                          try {
+                              startActivity(new Intent(Intent.ACTION_VIEW, u));
+                          } catch (Exception ignored) { }
+                          return true;
+                      }
+                  });
+
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                          if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                          filePathCallback = callback;
+                          try {
+                              startActivityForResult(params.createIntent(), FILE_REQUEST);
+                          } catch (Exception e) {
+                              filePathCallback = null;
+                              return false;
+                          }
+                          return true;
+                      }
+                  });
+
+                  if (savedInstanceState != null) {
+                      webView.restoreState(savedInstanceState);
+                  } else {
+                      webView.loadUrl(SITE_URL);
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  if (requestCode == FILE_REQUEST && filePathCallback != null) {
+                      filePathCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                      filePathCallback = null;
+                  } else {
+                      super.onActivityResult(requestCode, resultCode, data);
+                  }
+              }
+
+              @Override
+              protected void onSaveInstanceState(Bundle outState) {
+                  super.onSaveInstanceState(outState);
+                  webView.saveState(outState);
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
+              }
+          }
           EOF
 
       - name: Build
@@ -151,23 +233,6 @@ jobs:
         run: |
           mkdir out
           cp twa/app/build/outputs/apk/release/app-release.apk out/Alpha-AI.apk
-          SHA=$(keytool -list -v -keystore android/release.keystore -storepass "$KS_PASS" -alias alpha | grep "SHA256:" | head -n 1 | awk '{print $2}')
-          cat > out/assetlinks.json <<EOF
-          [{
-            "relation": ["delegate_permission/common.handle_all_urls"],
-            "target": {
-              "namespace": "android_app",
-              "package_name": "$APP_ID",
-              "sha256_cert_fingerprints": ["$SHA"]
-            }
-          }]
-          EOF
-
-      - name: Show assetlinks (copy this)
-        run: |
-          echo "=============================="
-          cat out/assetlinks.json
-          echo "=============================="
 
       - uses: actions/upload-artifact@v4
         with:
